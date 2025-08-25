@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ultimate Raffle Draw</title>
+    <style>
+      :root {
+        --primary: #4a6bff;
+        --secondary: #ff6b6b;
+        --dark: #2c3e50;
+        --light: #f8f9fa;
+        --success: #28a745;
+        --warning: #ffc107;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f5f7ff;
+        color: var(--dark);
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      h1 {
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        font-size: 2.5rem;
+      }
+
+      .subtitle {
+        color: #666;
+        font-size: 1.1rem;
+      }
+
+      .raffle-app {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .input-section,
+      .draw-section,
+      .results-section {
+        margin-bottom: 2rem;
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        color: var(--primary);
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 0.5rem;
+      }
+
+      .number-inputs {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .number-input {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+        text-align: center;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        transition: all 0.3s;
+      }
+
+      .number-input:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(74, 107, 255, 0.2);
+      }
+
+      .buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 0.8rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #3a5bef;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background-color: var(--secondary);
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background-color: #e05a5a;
+        transform: translateY(-2px);
+      }
+
+      .btn-outline {
+        background-color: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+      }
+
+      .btn-outline:hover {
+        background-color: rgba(74, 107, 255, 0.1);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .spinner-container {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 2rem 0;
+        position: relative;
+      }
+
+      .spinner {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: 5px;
+        text-align: center;
+        min-width: 300px;
+        padding: 1rem 2rem;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .winner-display {
+        font-size: 2rem;
+        text-align: center;
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background-color: var(--success);
+        color: white;
+        border-radius: 10px;
+        display: none;
+        animation: fadeIn 0.5s;
+      }
+
+      .loser-display {
+        font-size: 2rem;
+        text-align: center;
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background-color: var(--secondary);
+        color: white;
+        border-radius: 10px;
+        display: none;
+        animation: fadeIn 0.5s;
+      }
+
+      .try-again-btn {
+        display: block;
+        margin: 0 auto;
+        padding: 0.8rem 1.5rem;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: none;
+      }
+
+      .entries-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .entry {
+        background-color: #f8f9fa;
+        padding: 0.8rem;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 600;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s;
+      }
+
+      .entry:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .winner {
+        background-color: var(--success);
+        color: white;
+        animation: pulse 1.5s infinite;
+      }
+
+      .loser {
+        background-color: var(--secondary);
+        color: white;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+        min-width: 150px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        background-color: #f00;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 1000;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes confetti-fall {
+        0% {
+          transform: translateY(-100vh) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .number-inputs {
+          gap: 0.5rem;
+        }
+
+        .number-input {
+          width: 60px;
+          height: 60px;
+          font-size: 1.5rem;
+        }
+
+        .spinner {
+          font-size: 2.5rem;
+          min-width: 250px;
+        }
+
+        .entries-list {
+          grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 1rem;
+        }
+
+        .number-input {
+          width: 50px;
+          height: 50px;
+          font-size: 1.2rem;
+        }
+
+        .spinner {
+          font-size: 2rem;
+          min-width: 200px;
+          padding: 0.5rem 1rem;
+        }
+
+        .winner-display,
+        .loser-display {
+          font-size: 1.5rem;
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Ultimate Raffle Draw</h1>
+        <p class="subtitle">Add your numbers and spin to select a winner!</p>
+      </header>
+
+      <div class="raffle-app">
+        <div class="input-section">
+          <h2 class="section-title">Enter Your Numbers</h2>
+          <div class="number-inputs">
+            <input
+              type="number"
+              class="number-input"
+              id="num1"
+              min="0"
+              max="99"
+              placeholder="00"
+            />
+            <input
+              type="number"
+              class="number-input"
+              id="num2"
+              min="0"
+              max="99"
+              placeholder="00"
+            />
+            <input
+              type="number"
+              class="number-input"
+              id="num3"
+              min="0"
+              max="99"
+              placeholder="00"
+            />
+          </div>
+          <div class="buttons">
+            <button id="addBtn" class="btn btn-primary">
+              <span class="icon">➕</span> Add Numbers
+            </button>
+            <button id="importBtn" class="btn btn-outline">
+              <span class="icon">📋</span> Import List
+            </button>
+            <button id="clearBtn" class="btn btn-outline">
+              <span class="icon">🗑️</span> Clear All
+            </button>
+          </div>
+        </div>
+
+        <div class="draw-section">
+          <h2 class="section-title">Draw the Winner</h2>
+          <div class="buttons">
+            <button id="spinBtn" class="btn btn-secondary" disabled>
+              <span class="icon">🎰</span> Spin the Wheel!
+            </button>
+          </div>
+          <div class="spinner-container">
+            <div class="spinner" id="spinner">- - -</div>
+          </div>
+          <div class="winner-display" id="winnerDisplay"></div>
+          <div class="loser-display" id="loserDisplay">
+            Sorry, you didn't win this time! 😢
+          </div>
+          <button class="try-again-btn" id="tryAgainBtn">Try Again!</button>
+        </div>
+
+        <div class="results-section">
+          <h2 class="section-title">
+            Your Entries <span id="entriesCount">(0)</span>
+          </h2>
+          <div class="entries-list" id="entriesList"></div>
+
+          <div class="stats">
+            <div class="stat-card">
+              <div class="stat-value" id="totalEntries">0</div>
+              <div class="stat-label">Total Entries</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="uniqueEntries">0</div>
+              <div class="stat-label">Unique Entries</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="lastWinner">-</div>
+              <div class="stat-label">Last Winner</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // DOM Elements
+        const num1Input = document.getElementById("num1");
+        const num2Input = document.getElementById("num2");
+        const num3Input = document.getElementById("num3");
+        const addBtn = document.getElementById("addBtn");
+        const importBtn = document.getElementById("importBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const spinBtn = document.getElementById("spinBtn");
+        const spinner = document.getElementById("spinner");
+        const winnerDisplay = document.getElementById("winnerDisplay");
+        const loserDisplay = document.getElementById("loserDisplay");
+        const tryAgainBtn = document.getElementById("tryAgainBtn");
+        const entriesList = document.getElementById("entriesList");
+        const entriesCount = document.getElementById("entriesCount");
+        const totalEntriesEl = document.getElementById("totalEntries");
+        const uniqueEntriesEl = document.getElementById("uniqueEntries");
+        const lastWinnerEl = document.getElementById("lastWinner");
+
+        // App State
+        let entries = [];
+        let uniqueEntries = new Set();
+        let lastWinner = null;
+        let isSpinning = false;
+        let spinInterval;
+
+        // Initialize
+        updateStats();
+
+        // Event Listeners
+        addBtn.addEventListener("click", addEntry);
+        importBtn.addEventListener("click", importEntries);
+        clearBtn.addEventListener("click", clearEntries);
+        spinBtn.addEventListener("click", startSpin);
+        tryAgainBtn.addEventListener("click", resetForNewTry);
+
+        // Format inputs on blur
+        [num1Input, num2Input, num3Input].forEach((input) => {
+          input.addEventListener("blur", function () {
+            if (this.value) {
+              this.value = this.value.padStart(2, "0");
+              validateInput(this);
+            }
+          });
+
+          input.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") addEntry();
+          });
+        });
+
+        // Functions
+        function addEntry() {
+          const num1 = num1Input.value.padStart(2, "0");
+          const num2 = num2Input.value.padStart(2, "0");
+          const num3 = num3Input.value.padStart(2, "0");
+
+          // Validate
+          if (!num1 || !num2 || !num3) {
+            showAlert("Please fill in all three numbers");
+            return;
+          }
+
+          if (num1 === "00" && num2 === "00" && num3 === "00") {
+            showAlert("Please enter valid numbers");
+            return;
+          }
+
+          const entry = `${num1}-${num2}-${num3}`;
+
+          // Add to entries
+          entries.push(entry);
+          uniqueEntries.add(entry);
+
+          // Update UI
+          renderEntry(entry);
+          updateStats();
+
+          // Clear inputs
+          num1Input.value = "";
+          num2Input.value = "";
+          num3Input.value = "";
+          num1Input.focus();
+
+          // Enable spin button if we have entries
+          if (entries.length > 0) {
+            spinBtn.disabled = false;
+          }
+        }
+
+        function renderEntry(entry) {
+          const entryEl = document.createElement("div");
+          entryEl.className = "entry";
+          entryEl.textContent = entry;
+          entriesList.appendChild(entryEl);
+          entriesCount.textContent = `(${entries.length})`;
+        }
+
+        function importEntries() {
+          const input = prompt(
+            "Paste entries (one per line or comma-separated):"
+          );
+          if (!input) return;
+
+          // Parse input
+          let newEntries = input
+            .split(/[\n,]/)
+            .map((e) => e.trim())
+            .filter((e) => e.length > 0);
+
+          // Validate and format entries
+          newEntries = newEntries
+            .map((entry) => {
+              // Handle various formats (1-2-3, 01-02-03, 1 2 3, etc.)
+              const parts = entry.split(/[-\s]/).filter((p) => p.length > 0);
+              if (parts.length !== 3) return null;
+
+              return parts.map((p) => p.padStart(2, "0")).join("-");
+            })
+            .filter((entry) => entry !== null);
+
+          if (newEntries.length === 0) {
+            showAlert("No valid entries found");
+            return;
+          }
+
+          // Add to entries
+          newEntries.forEach((entry) => {
+            entries.push(entry);
+            uniqueEntries.add(entry);
+          });
+
+          // Update UI
+          entriesList.innerHTML = "";
+          entries.forEach((e) => renderEntry(e));
+          updateStats();
+
+          // Enable spin button if we have entries
+          if (entries.length > 0) {
+            spinBtn.disabled = false;
+          }
+
+          showAlert(`Added ${newEntries.length} entries successfully!`);
+        }
+
+        function clearEntries() {
+          if (
+            entries.length === 0 ||
+            confirm("Are you sure you want to clear all entries?")
+          ) {
+            entries = [];
+            uniqueEntries = new Set();
+            entriesList.innerHTML = "";
+            updateStats();
+            spinBtn.disabled = true;
+            winnerDisplay.style.display = "none";
+            loserDisplay.style.display = "none";
+            tryAgainBtn.style.display = "none";
+            spinner.textContent = "- - -";
+          }
+        }
+
+        function startSpin() {
+          if (isSpinning) return;
+
+          isSpinning = true;
+          spinBtn.disabled = true;
+          addBtn.disabled = true;
+          importBtn.disabled = true;
+          clearBtn.disabled = true;
+          winnerDisplay.style.display = "none";
+          loserDisplay.style.display = "none";
+          tryAgainBtn.style.display = "none";
+
+          // Reset all entry highlights
+          document.querySelectorAll(".entry").forEach((el) => {
+            el.classList.remove("winner", "loser");
+          });
+
+          // Show spinning animation
+          let spinCount = 0;
+          const totalSpins = 30 + Math.floor(Math.random() * 20); // 30-50 spins
+          const speed = 100; // initial speed (ms)
+
+          spinInterval = setInterval(() => {
+            spinCount++;
+
+            // Slow down as we approach the end
+            const currentSpeed = speed + spinCount * 2;
+
+            // Generate random display numbers during spin
+            const rand1 = Math.floor(Math.random() * 100)
+              .toString()
+              .padStart(2, "0");
+            const rand2 = Math.floor(Math.random() * 100)
+              .toString()
+              .padStart(2, "0");
+            const rand3 = Math.floor(Math.random() * 100)
+              .toString()
+              .padStart(2, "0");
+            spinner.textContent = `${rand1}-${rand2}-${rand3}`;
+
+            if (spinCount >= totalSpins) {
+              clearInterval(spinInterval);
+              isSpinning = false;
+
+              // Select a random winner from the actual entries
+              const winnerIndex = Math.floor(Math.random() * entries.length);
+              const winner = entries[winnerIndex];
+              lastWinner = winner;
+
+              // Get current numbers in input fields
+              const currentNum1 = num1Input.value.padStart(2, "0");
+              const currentNum2 = num2Input.value.padStart(2, "0");
+              const currentNum3 = num3Input.value.padStart(2, "0");
+
+              // Check if user has entered numbers in the input fields
+              const hasCurrentNumbers =
+                currentNum1 !== "00" &&
+                currentNum2 !== "00" &&
+                currentNum3 !== "00";
+
+              if (hasCurrentNumbers) {
+                const currentEntry = `${currentNum1}-${currentNum2}-${currentNum3}`;
+
+                // Check if current numbers match the winner AND are in the raffle
+                const isInRaffle = entries.includes(currentEntry);
+                const isWinner = isInRaffle && currentEntry === winner;
+
+                if (isWinner) {
+                  // User won with their current numbers
+                  spinner.textContent = winner;
+                  winnerDisplay.textContent = `🎉 Congratulations! You won with ${winner}! 🎉`;
+                  winnerDisplay.style.display = "block";
+                  createConfetti();
+                } else if (isInRaffle) {
+                  // User lost with their current numbers (they're in raffle but didn't win)
+                  spinner.textContent = winner;
+                  loserDisplay.textContent = `Sorry, you didn't win this time! The winner was ${winner}.`;
+                  loserDisplay.style.display = "block";
+                  tryAgainBtn.style.display = "inline-block";
+                } else {
+                  // User entered numbers but they're not in the raffle
+                  spinner.textContent = winner;
+                  winnerDisplay.textContent = `🎉 The winner is: ${winner} 🎉`;
+                  winnerDisplay.style.display = "block";
+                }
+              } else {
+                // No current numbers to check (general draw)
+                spinner.textContent = winner;
+                winnerDisplay.textContent = `🎉 The winner is: ${winner} 🎉`;
+                winnerDisplay.style.display = "block";
+              }
+
+              // Highlight the winning entry
+              const entryElements = document.querySelectorAll(".entry");
+              entryElements.forEach((el) => {
+                if (el.textContent === winner) {
+                  el.classList.add("winner");
+                  el.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              });
+
+              // Re-enable buttons
+              spinBtn.disabled = false;
+              addBtn.disabled = false;
+              importBtn.disabled = false;
+              clearBtn.disabled = false;
+
+              updateStats();
+            }
+          }, speed);
+        }
+
+        function resetForNewTry() {
+          num1Input.value = "";
+          num2Input.value = "";
+          num3Input.value = "";
+          num1Input.focus();
+          loserDisplay.style.display = "none";
+          tryAgainBtn.style.display = "none";
+
+          // Reset entry highlights
+          document.querySelectorAll(".entry").forEach((el) => {
+            el.classList.remove("loser");
+          });
+        }
+
+        function createConfetti() {
+          const colors = ["#f00", "#0f0", "#00f", "#ff0", "#f0f", "#0ff"];
+
+          for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement("div");
+            confetti.className = "confetti";
+            confetti.style.backgroundColor =
+              colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.width = `${Math.random() * 10 + 5}px`;
+            confetti.style.height = `${Math.random() * 10 + 5}px`;
+            confetti.style.animation = `confetti-fall ${
+              Math.random() * 3 + 2
+            }s linear forwards`;
+            document.body.appendChild(confetti);
+
+            // Remove confetti after animation
+            setTimeout(() => {
+              confetti.remove();
+            }, 5000);
+          }
+        }
+
+        function updateStats() {
+          totalEntriesEl.textContent = entries.length;
+          uniqueEntriesEl.textContent = uniqueEntries.size;
+          lastWinnerEl.textContent = lastWinner || "-";
+        }
+
+        function validateInput(input) {
+          const value = parseInt(input.value);
+          if (isNaN(value) || value < 0 || value > 99) {
+            input.value = "";
+            showAlert("Please enter a number between 0 and 99");
+            return false;
+          }
+          return true;
+        }
+
+        function showAlert(message) {
+          // You could replace this with a more elegant notification system
+          alert(message);
+        }
+      });
+    </script>
+  </body>
+</html>
